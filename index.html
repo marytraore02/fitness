@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Pro - Transforme Ton Corps</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Sans&family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quattrocento Sans', sans-serif;
+            background-color: #1A1A1A;
+            color: #F7FAFC;
+        }
+        .hero-title {
+            font-family: 'Hedvig Letters Sans', sans-serif;
+        }
+        .gradient-text {
+            background: linear-gradient(45deg, #E53E3E, #F6AD55);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(229, 62, 62, 0.3);
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #E53E3E, #F6AD55);
+        }
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #F6AD55;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background: linear-gradient(90deg, #E53E3E, #F6AD55);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .bg-pattern {
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(229, 62, 62, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(246, 173, 85, 0.1) 0%, transparent 50%);
+        }
+    </style>
+</head>
+<body class="bg-pattern">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-black bg-opacity-90 backdrop-blur-sm z-50 border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold gradient-text hero-title">FITNESS PRO</h1>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="nav-link text-white font-medium">Accueil</a>
+                        <a href="workouts.html" class="nav-link text-gray-300 hover:text-white font-medium">Workouts</a>
+                        <a href="classes.html" class="nav-link text-gray-300 hover:text-white font-medium">Cours</a>
+                        <a href="profile.html" class="nav-link text-gray-300 hover:text-white font-medium">Profil</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-white">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-black bg-opacity-95">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="index.html" class="block px-3 py-2 text-white font-medium">Accueil</a>
+                <a href="workouts.html" class="block px-3 py-2 text-gray-300 hover:text-white">Workouts</a>
+                <a href="classes.html" class="block px-3 py-2 text-gray-300 hover:text-white">Cours</a>
+                <a href="profile.html" class="block px-3 py-2 text-gray-300 hover:text-white">Profil</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden" style="margin-top: 64px;">
+        <div class="absolute inset-0 z-0">
+            <img src="hero-fitness-main.png" alt="Fitness Hero" class="w-full h-full object-cover opacity-60">
+            <div class="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black opacity-70"></div>
+        </div>
+        
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-4">
+            <h1 class="hero-title text-5xl md:text-7xl font-bold mb-6">
+                <span class="gradient-text" id="typed-text"></span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-2xl mx-auto">
+                Outils de fitness professionnels pour atteindre tes objectifs et dépasser tes limites
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="scrollToSection('calculators')" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-bold py-4 px-8 rounded-lg text-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
+                    COMMENCER L'ENTRAÎNEMENT
+                </button>
+                <button onclick="scrollToSection('challenges')" class="border-2 border-orange-400 text-orange-400 hover:bg-orange-400 hover:text-black font-bold py-4 px-8 rounded-lg text-lg transition-all duration-300">
+                    VOIR LES DÉFIS
+                </button>
+            </div>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Calculateurs Section -->
+    <section id="calculators" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="hero-title text-4xl md:text-5xl font-bold mb-6 gradient-text">CALCULATEURS FITNESS</h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Utilise nos outils professionnels pour optimiser ton entraînement et ta nutrition
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Calculateur IMC -->
+                <div class="bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl p-8 card-hover border border-gray-700">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-red-600 to-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">Calculateur IMC</h3>
+                        <p class="text-gray-400">Calcule ton Indice de Masse Corporelle</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Poids (kg)</label>
+                            <input type="number" id="weight-imc" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500" placeholder="70">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Taille (cm)</label>
+                            <input type="number" id="height-imc" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500" placeholder="175">
+                        </div>
+                        <button onclick="calculateIMC()" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-bold py-3 rounded-lg transition-all duration-300">
+                            CALCULER
+                        </button>
+                        <div id="imc-result" class="hidden mt-4 p-4 bg-gray-800 rounded-lg">
+                            <p class="text-center font-bold text-lg" id="imc-value"></p>
+                            <p class="text-center text-sm mt-2" id="imc-category"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculateur Calories -->
+                <div class="bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl p-8 card-hover border border-gray-700">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-orange-500 to-orange-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">Calculateur Calories</h3>
+                        <p class="text-gray-400">Calcule tes besoins caloriques quotidiens</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Poids (kg)</label>
+                            <input type="number" id="weight-cal" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500" placeholder="70">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Activité</label>
+                            <select id="activity-cal" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                                <option value="1.2">Sédentaire</option>
+                                <option value="1.375">Légèrement actif</option>
+                                <option value="1.55">Modérément actif</option>
+                                <option value="1.725">Très actif</option>
+                                <option value="1.9">Extrêmement actif</option>
+                            </select>
+                        </div>
+                        <button onclick="calculateCalories()" class="w-full bg-gradient-to-r from-orange-500 to-orange-400 hover:from-orange-600 hover:to-orange-500 text-white font-bold py-3 rounded-lg transition-all duration-300">
+                            CALCULER
+                        </button>
+                        <div id="calories-result" class="hidden mt-4 p-4 bg-gray-800 rounded-lg">
+                            <p class="text-center font-bold text-lg" id="calories-value"></p>
+                            <p class="text-center text-sm mt-2 text-gray-400">Calories/jour pour maintenir ton poids</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculateur Protéines -->
+                <div class="bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl p-8 card-hover border border-gray-700">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-red-500 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">Calculateur Protéines</h3>
+                        <p class="text-gray-400">Calcule tes besoins quotidiens en protéines</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Poids (kg)</label>
+                            <input type="number" id="weight-prot" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500" placeholder="70">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Objectif</label>
+                            <select id="goal-prot" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-red-500">
+                                <option value="1.2">Perte de poids</option>
+                                <option value="1.6">Maintien</option>
+                                <option value="2.2">Prise de muscle</option>
+                                <option value="2.8">Construction musculaire intensive</option>
+                            </select>
+                        </div>
+                        <button onclick="calculateProteins()" class="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold py-3 rounded-lg transition-all duration-300">
+                            CALCULER
+                        </button>
+                        <div id="proteins-result" class="hidden mt-4 p-4 bg-gray-800 rounded-lg">
+                            <p class="text-center font-bold text-lg" id="proteins-value"></p>
+                            <p class="text-center text-sm mt-2 text-gray-400">Grammes de protéines par jour</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Défis Section -->
+    <section id="challenges" class="py-20 px-4 bg-gray-900 bg-opacity-30">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="hero-title text-4xl md:text-5xl font-bold mb-6 gradient-text">DÉFIS HEBDOMADAIRES</h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Releve nos défis et transforme ta routine d'entraînement
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Défi 30 jours abdos -->
+                <div class="bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl p-6 card-hover border border-gray-700">
+                    <img src="https://kimi-web-img.moonshot.cn/img/img.freepik.com/704c0a4bd01183c917b755053a8dd6efcf912012.jpg" alt="Défi Abdos" class="w-full h-48 object-cover rounded-lg mb-4">
+                    <h3 class="text-xl font-bold mb-2">30 JOURS D'ABDOS</h3>
+                    <p class="text-gray-400 mb-4">Transforme ton core en 30 jours avec des exercices progressifs</p>
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Progression</span>
+                            <span id="abs-progress">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div id="abs-bar" class="progress-bar h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <button onclick="updateProgress('abs')" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-bold py-2 rounded-lg transition-all duration-300">
+                        MARQUER COMME FAIT
+                    </button>
+                </div>
+
+                <!-- Défi 100 pompes -->
+                <div class="bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl p-6 card-hover border border-gray-700">
+                    <img src="https://kimi-web-img.moonshot.cn/img/pica.zhimg.com/f32a079962d8e15f3122906e3e682aae609f75d8.jpg" alt="Défi Pompes" class="w-full h-48 object-cover rounded-lg mb-4">
+                    <h3 class="text-xl font-bold mb-2">100 POMPES PAR JOUR</h3>
+                    <p class="text-gray-400 mb-4">Développe la force de ta partie supérieure du corps</p>
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Progression</span>
+                            <span id="pushups-progress">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div id="pushups-bar" class="progress-bar h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <button onclick="updateProgress('pushups')" class="w-full bg-gradient-to-r from-orange-500 to-orange-400 hover:from-orange-600 hover:to-orange-500 text-white font-bold py-2 rounded-lg transition-all duration-300">
+                        MARQUER COMME FAIT
+                    </button>
+                </div>
+
+                <!-- Défi cardio -->
+                <div class="bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl p-6 card-hover border border-gray-700">
+                    <img src="https://kimi-web-img.moonshot.cn/img/hips.hearstapps.com/ad58bb94634a261ac56d0597ddc217a06168ffd1.jpg" alt="Défi Cardio" class="w-full h-48 object-cover rounded-lg mb-4">
+                    <h3 class="text-xl font-bold mb-2">CARDIO INTENSE</h3>
+                    <p class="text-gray-400 mb-4">Brûle les calories avec 20 minutes de HIIT quotidien</p>
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Progression</span>
+                            <span id="cardio-progress">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div id="cardio-bar" class="progress-bar h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <button onclick="updateProgress('cardio')" class="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold py-2 rounded-lg transition-all duration-300">
+                        MARQUER COMME FAIT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section de Motivation -->
+    <section class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="hero-title text-4xl md:text-5xl font-bold mb-6 gradient-text">MOTIVATION QUOTIDIENNE</h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Laisse-toi inspirer par ces transformations incroyables
+                </p>
+            </div>
+
+            <!-- Citation du jour -->
+            <div class="bg-gradient-to-r from-red-900 to-orange-900 rounded-xl p-8 mb-12 text-center">
+                <blockquote class="text-2xl md:text-3xl font-bold mb-4" id="daily-quote">
+                    "Le seul mauvais entraînement est celui qui n'a pas eu lieu."
+                </blockquote>
+                <cite class="text-lg text-gray-300">- Sagesse Fitness</cite>
+            </div>
+
+            <!-- Galerie de transformations -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden card-hover border border-gray-700">
+                    <img src="https://kimi-web-img.moonshot.cn/img/img.freepik.com/daf62e974ec1d5e71ea5f591531194fa2d4c01e0.jpg" alt="Transformation 1" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">-15kg en 3 mois</h3>
+                        <p class="text-gray-400">"La discipline et la persévérance ont transformé ma vie."</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden card-hover border border-gray-700">
+                    <img src="workout-woman-plank.png" alt="Transformation 2" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">+8kg de muscle</h3>
+                        <p class="text-gray-400">"La force ne vient pas de ce que tu peux faire, mais de la volonté."</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden card-hover border border-gray-700">
+                    <img src="https://kimi-web-img.moonshot.cn/img/s.yimg.com/6e10389ac435b19d1cf65e75ad378e833816d40d" alt="Transformation 3" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Premier marathon</h3>
+                        <p class="text-gray-400">"Les limites n'existent que dans ta tête."</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compteur de visites -->
+            <div class="text-center mt-12">
+                <div class="inline-flex items-center bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-full px-6 py-3 border border-gray-700">
+                    <svg class="w-5 h-5 text-red-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-gray-300"><span id="visitor-count">12,847</span> athlètes nous ont déjà rejoints</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black bg-opacity-80 py-12 px-4 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="mb-8">
+                <h3 class="hero-title text-3xl font-bold gradient-text mb-4">FITNESS PRO</h3>
+                <p class="text-gray-400 max-w-2xl mx-auto">
+                    Transforme ton corps, dépasse tes limites et deviens la meilleure version de toi-même.
+                </p>
+            </div>
+            <div class="border-t border-gray-700 pt-8">
+                <p class="text-gray-500">&copy; 2025 Fitness Pro. Tous droits réservés. Conçu pour les champions.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

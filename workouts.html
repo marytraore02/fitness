@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workouts - Fitness Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Sans&family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quattrocento Sans', sans-serif;
+            background-color: #1A1A1A;
+            color: #F7FAFC;
+        }
+        .hero-title {
+            font-family: 'Hedvig Letters Sans', sans-serif;
+        }
+        .gradient-text {
+            background: linear-gradient(45deg, #E53E3E, #F6AD55);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(229, 62, 62, 0.3);
+        }
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #F6AD55;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background: linear-gradient(90deg, #E53E3E, #F6AD55);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .bg-pattern {
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(229, 62, 62, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(246, 173, 85, 0.1) 0%, transparent 50%);
+        }
+        .timer-display {
+            font-family: 'Courier New', monospace;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .workout-modal {
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="bg-pattern">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-black bg-opacity-90 backdrop-blur-sm z-50 border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold gradient-text hero-title">FITNESS PRO</h1>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="nav-link text-gray-300 hover:text-white font-medium">Accueil</a>
+                        <a href="workouts.html" class="nav-link text-white font-medium">Workouts</a>
+                        <a href="classes.html" class="nav-link text-gray-300 hover:text-white font-medium">Cours</a>
+                        <a href="profile.html" class="nav-link text-gray-300 hover:text-white font-medium">Profil</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-white">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-black bg-opacity-95">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="index.html" class="block px-3 py-2 text-gray-300 hover:text-white">Accueil</a>
+                <a href="workouts.html" class="block px-3 py-2 text-white font-medium">Workouts</a>
+                <a href="classes.html" class="block px-3 py-2 text-gray-300 hover:text-white">Cours</a>
+                <a href="profile.html" class="block px-3 py-2 text-gray-300 hover:text-white">Profil</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-96 flex items-center justify-center overflow-hidden" style="margin-top: 64px;">
+        <div class="absolute inset-0 z-0">
+            <img src="https://kimi-web-img.moonshot.cn/img/hips.hearstapps.com/ad58bb94634a261ac56d0597ddc217a06168ffd1.jpg" alt="Workout Hero" class="w-full h-full object-cover opacity-50">
+            <div class="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black opacity-80"></div>
+        </div>
+        
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-4">
+            <h1 class="hero-title text-4xl md:text-6xl font-bold mb-6 gradient-text">
+                PROGRAMMES D'ENTRAÎNEMENT
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-2xl mx-auto">
+                Découvre nos workouts conçus par des pros pour tous les niveaux
+            </p>
+        </div>
+    </section>
+
+    <!-- Filtres Section -->
+    <section class="py-12 px-4 bg-gray-900 bg-opacity-30">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-wrap justify-center gap-4">
+                <button onclick="filterWorkouts('all')" class="filter-btn bg-red-600 text-white px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-red-700">
+                    Tous
+                </button>
+                <button onclick="filterWorkouts('beginner')" class="filter-btn bg-gray-700 text-gray-300 px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-gray-600">
+                    Débutant
+                </button>
+                <button onclick="filterWorkouts('intermediate')" class="filter-btn bg-gray-700 text-gray-300 px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-gray-600">
+                    Intermédiaire
+                </button>
+                <button onclick="filterWorkouts('advanced')" class="filter-btn bg-gray-700 text-gray-300 px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-gray-600">
+                    Avancé
+                </button>
+                <button onclick="filterWorkouts('hiit')" class="filter-btn bg-gray-700 text-gray-300 px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-gray-600">
+                    HIIT
+                </button>
+                <button onclick="filterWorkouts('strength')" class="filter-btn bg-gray-700 text-gray-300 px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-gray-600">
+                    Musculation
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workouts Grid -->
+    <section class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Workout 1: HIIT Débutant -->
+                <div class="workout-card bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden card-hover border border-gray-700" data-category="beginner hiit">
+                    <img src="https://kimi-web-img.moonshot.cn/img/img.freepik.com/daf62e974ec1d5e71ea5f591531194fa2d4c01e0.jpg" alt="HIIT Débutant" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold">HIIT DÉBUTANT</h3>
+                            <span class="bg-green-600 text-white px-2 py-1 rounded text-sm">Débutant</span>
+                        </div>
+                        <p class="text-gray-400 mb-4">Entraînement par intervalles parfait pour débuter</p>
+                        <div class="flex justify-between text-sm text-gray-300 mb-4">
+                            <span>⏱️ 20 min</span>
+                            <span>🔥 250 cal</span>
+                            <span>💪 Cardio</span>
+                        </div>
+                        <button onclick="openWorkoutModal('hiit-beginner')" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-bold py-3 rounded-lg transition-all duration-300">
+                            COMMENCER
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Workout 2: Upper Body Strength -->
+                <div class="workout-card bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden card-hover border border-gray-700" data-category="intermediate strength">
+                    <img src="https://kimi-web-img.moonshot.cn/img/pica.zhimg.com/f32a079962d8e15f3122906e3e682aae609f75d8.jpg" alt="Upper Body" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold">UPPER BODY BLAST</h3>
+                            <span class="bg-yellow-600 text-white px-2 py-1 rounded text-sm">Intermédiaire</span>
+                        </div>
+                        <p class="text-gray-400 mb-4">Développe la force de ton haut du corps</p>
+                        <div class="flex justify-between text-sm text-gray-300 mb-4">
+                            <span>⏱️ 35 min</span>
+                            <span>🔥 320 cal</span>
+                            <span>💪 Force</span>
+                        </div>
+                        <button onclick="openWorkoutModal('upper-body')" class="w-full bg-gradient-to-r from-orange-500 to-orange-400 hover:from-orange-600 hover:to-orange-500 text-white font-bold py-3 rounded-lg transition-all duration-300">
+                            COMMENCER
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Workout 3: Cardio Intense -->
+                <div class="workout-card bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden card-hover border border-gray-700" data-category="advanced hiit">
+                    <img src="https://kimi-web-img.moonshot.cn/img/k.sinaimg.cn/57ecb9e9f8fbcf6b96268fe41ada039f408cf03b.jpg" alt="Cardio Intense" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold">CARDIO INTENSE</h3>
+                            <span class="bg-red-600 text-white px-2 py-1 rounded text-sm">Avancé</span>
+                        </div>
+                        <p class="text-gray-400 mb-4">Brûle les calories avec ce cardio intense</p>
+                        <div class="flex justify-between text-sm text-gray-300 mb-4">
+                            <span>⏱️ 45 min</span>
+                            <span>🔥 450 cal</span>
+                            <span>💪 Cardio</span>
+                        </div>
+                        <button onclick="openWorkoutModal('cardio-intense')" class="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold py-3 rounded-lg transition-all duration-300">
+                            COMMENCER
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Workout 4: Full Body -->
+                <div class="workout-card bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden card-hover border border-gray-700" data-category="intermediate">
+                    <img src="https://kimi-web-img.moonshot.cn/img/s.yimg.com/6e10389ac435b19d1cf65e75ad378e833816d40d" alt="Full Body" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold">FULL BODY WORKOUT</h3>
+                            <span class="bg-yellow-600 text-white px-2 py-1 rounded text-sm">Intermédiaire</span>
+                        </div>
+                        <p class="text-gray-400 mb-4">Travaille tout le corps en une seule session</p>
+                        <div class="flex justify-between text-sm text-gray-300 mb-4">
+                            <span>⏱️ 40 min</span>
+                            <span>🔥 380 cal</span>
+                            <span>💪 Complet</span>
+                        </div>
+                        <button onclick="openWorkoutModal('full-body')" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-bold py-3 rounded-lg transition-all duration-300">
+                            COMMENCER
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Workout 5: Core Focus -->
+                <div class="workout-card bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden card-hover border border-gray-700" data-category="beginner">
+                    <img src="workout-woman-plank.png" alt="Core Focus" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold">CORE FOCUS</h3>
+                            <span class="bg-green-600 text-white px-2 py-1 rounded text-sm">Débutant</span>
+                        </div>
+                        <p class="text-gray-400 mb-4">Renforce ton core et améliore ta posture</p>
+                        <div class="flex justify-between text-sm text-gray-300 mb-4">
+                            <span>⏱️ 25 min</span>
+                            <span>🔥 200 cal</span>
+                            <span>💪 Core</span>
+                        </div>
+                        <button onclick="openWorkoutModal('core-focus')" class="w-full bg-gradient-to-r from-orange-500 to-orange-400 hover:from-orange-600 hover:to-orange-500 text-white font-bold py-3 rounded-lg transition-all duration-300">
+                            COMMENCER
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Workout 6: HIIT Advanced -->
+                <div class="workout-card bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden card-hover border border-gray-700" data-category="advanced hiit">
+                    <img src="hiit-class-group.png" alt="HIIT Advanced" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold">HIIT XTREME</h3>
+                            <span class="bg-red-600 text-white px-2 py-1 rounded text-sm">Avancé</span>
+                        </div>
+                        <p class="text-gray-400 mb-4">Le défi ultime pour les athlètes confirmés</p>
+                        <div class="flex justify-between text-sm text-gray-300 mb-4">
+                            <span>⏱️ 50 min</span>
+                            <span>🔥 550 cal</span>
+                            <span>💪 HIIT</span>
+                        </div>
+                        <button onclick="openWorkoutModal('hiit-advanced')" class="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold py-3 rounded-lg transition-all duration-300">
+                            COMMENCER
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Workout 7: Lower Body -->
+                <div class="workout-card bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden card-hover border border-gray-700" data-category="intermediate strength">
+                    <img src="https://kimi-web-img.moonshot.cn/img/cdnbijis.biji.co/a088e88803f12db383f31baa33af421b4b4b22d6.jpg" alt="Lower Body" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold">LOWER BODY POWER</h3>
+                            <span class="bg-yellow-600 text-white px-2 py-1 rounded text-sm">Intermédiaire</span>
+                        </div>
+                        <p class="text-gray-400 mb-4">Développe la puissance de tes jambes</p>
+                        <div class="flex justify-between text-sm text-gray-300 mb-4">
+                            <span>⏱️ 30 min</span>
+                            <span>🔥 300 cal</span>
+                            <span>💪 Jambes</span>
+                        </div>
+                        <button onclick="openWorkoutModal('lower-body')" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-bold py-3 rounded-lg transition-all duration-300">
+                            COMMENCER
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Workout 8: Yoga Flow -->
+                <div class="workout-card bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden card-hover border border-gray-700" data-category="beginner">
+                    <img src="https://kimi-web-img.moonshot.cn/img/img.freepik.com/704c0a4bd01183c917b755053a8dd6efcf912012.jpg" alt="Yoga Flow" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold">YOGA FLOW</h3>
+                            <span class="bg-green-600 text-white px-2 py-1 rounded text-sm">Débutant</span>
+                        </div>
+                        <p class="text-gray-400 mb-4">Détente et flexibilité pour la récupération</p>
+                        <div class="flex justify-between text-sm text-gray-300 mb-4">
+                            <span>⏱️ 30 min</span>
+                            <span>🔥 150 cal</span>
+                            <span>💪 Yoga</span>
+                        </div>
+                        <button onclick="openWorkoutModal('yoga-flow')" class="w-full bg-gradient-to-r from-orange-500 to-orange-400 hover:from-orange-600 hover:to-orange-500 text-white font-bold py-3 rounded-lg transition-all duration-300">
+                            COMMENCER
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Workout 9: CrossTraining -->
+                <div class="workout-card bg-gray-900 bg-opacity-50 backdrop-blur-sm rounded-xl overflow-hidden card-hover border border-gray-700" data-category="advanced">
+                    <img src="https://kimi-web-img.moonshot.cn/img/preview.qiantucdn.com/8f8d3639ef3a19b04a4a7b6ae558dc6be9a9edc9.jpg!w1024_new_small_1" alt="CrossTraining" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold">CROSSTRAINING</h3>
+                            <span class="bg-red-600 text-white px-2 py-1 rounded text-sm">Avancé</span>
+                        </div>
+                        <p class="text-gray-400 mb-4">Entraînement fonctionnel complet</p>
+                        <div class="flex justify-between text-sm text-gray-300 mb-4">
+                            <span>⏱️ 60 min</span>
+                            <span>🔥 500 cal</span>
+                            <span>💪 Fonctionnel</span>
+                        </div>
+                        <button onclick="openWorkoutModal('cross-training')" class="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold py-3 rounded-lg transition-all duration-300">
+                            COMMENCER
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Workout Modal -->
+    <div id="workout-modal" class="fixed inset-0 bg-black bg-opacity-75 workout-modal hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-gray-900 rounded-xl max-w-2xl w-full max-h-90vh overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 id="modal-title" class="text-2xl font-bold gradient-text"></h2>
+                    <button onclick="closeWorkoutModal()" class="text-gray-400 hover:text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Timer Section -->
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 text-center">
+                    <h3 class="text-lg font-bold mb-4">Timer d'Entraînement</h3>
+                    <div id="workout-timer" class="timer-display text-4xl font-bold gradient-text mb-4">00:00</div>
+                    <div class="flex justify-center gap-4">
+                        <button id="start-timer-btn" onclick="startWorkoutTimer(1800)" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition-all duration-300">
+                            DÉMARRER (30min)
+                        </button>
+                        <button id="pause-timer-btn" onclick="pauseWorkoutTimer()" class="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-6 rounded-lg transition-all duration-300 hidden">
+                            PAUSE
+                        </button>
+                        <button onclick="startWorkoutTimer(600)" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-all duration-300">
+                            +10min
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Exercises List -->
+                <div id="exercises-list">
+                    <!-- Exercises will be loaded here dynamically -->
+                </div>
+
+                <div class="mt-6 text-center">
+                    <button onclick="closeWorkoutModal()" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300">
+                        TERMINER L'ENTRAÎNEMENT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-black bg-opacity-80 py-12 px-4 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="mb-8">
+                <h3 class="hero-title text-3xl font-bold gradient-text mb-4">FITNESS PRO</h3>
+                <p class="text-gray-400 max-w-2xl mx-auto">
+                    Transforme ton corps, dépasse tes limites et deviens la meilleure version de toi-même.
+                </p>
+            </div>
+            <div class="border-t border-gray-700 pt-8">
+                <p class="text-gray-500">&copy; 2025 Fitness Pro. Tous droits réservés. Conçu pour les champions.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Workout data
+        const workoutData = {
+            'hiit-beginner': {
+                title: 'HIIT DÉBUTANT',
+                exercises: [
+                    { name: 'Jumping Jacks', duration: '30s', rest: '30s', description: 'Sauts latéraux avec bras levés' },
+                    { name: 'Squats', duration: '30s', rest: '30s', description: 'Flexions de genoux basiques' },
+                    { name: 'March sur place', duration: '30s', rest: '30s', description: 'Marche rapide sur place' },
+                    { name: 'Push-ups modifiés', duration: '30s', rest: '30s', description: 'Pompes sur les genoux' },
+                    { name: 'Planche', duration: '30s', rest: '30s', description: 'Position de planche maintenue' },
+                    { name: 'High Knees', duration: '30s', rest: '30s', description: 'Genoux levés rapidement' }
+                ]
+            },
+            'upper-body': {
+                title: 'UPPER BODY BLAST',
+                exercises: [
+                    { name: 'Push-ups', duration: '3x12', rest: '60s', description: 'Pompes classiques' },
+                    { name: 'Pompes diamant', duration: '3x10', rest: '60s', description: 'Pompes avec mains jointes' },
+                    { name: 'Dips', duration: '3x15', rest: '60s', description: 'Flexions sur banc' },
+                    { name: 'Planche shoulder tap', duration: '3x20', rest: '60s', description: 'Planche avec toucher d\'épaule' },
+                    { name: 'Burpees', duration: '3x8', rest: '90s', description: 'Combinaison squat-pompes-saut' }
+                ]
+            },
+            'cardio-intense': {
+                title: 'CARDIO INTENSE',
+                exercises: [
+                    { name: 'Sprint sur place', duration: '45s', rest: '15s', description: 'Course rapide sur place' },
+                    { name: 'Jumping lunges', duration: '45s', rest: '15s', description: 'Fentes avec saut' },
+                    { name: 'Mountain climbers', duration: '45s', rest: '15s', description: 'Grimpeurs de montagne' },
+                    { name: 'Burpees', duration: '45s', rest: '15s', description: 'Burpees complets' },
+                    { name: 'High knees sprint', duration: '45s', rest: '15s', description: 'Sprint genoux levés' },
+                    { name: 'Jump squats', duration: '45s', rest: '15s', description: 'Squats avec saut' }
+                ]
+            },
+            'full-body': {
+                title: 'FULL BODY WORKOUT',
+                exercises: [
+                    { name: 'Squats', duration: '3x15', rest: '60s', description: 'Flexions de genoux' },
+                    { name: 'Push-ups', duration: '3x12', rest: '60s', description: 'Pompes classiques' },
+                    { name: 'Lunges', duration: '3x12/leg', rest: '60s', description: 'Fentes avant' },
+                    { name: 'Planche', duration: '3x45s', rest: '45s', description: 'Position de planche' },
+                    { name: 'Burpees', duration: '3x10', rest: '90s', description: 'Burpees complets' }
+                ]
+            },
+            'core-focus': {
+                title: 'CORE FOCUS',
+                exercises: [
+                    { name: 'Planche', duration: '3x30s', rest: '30s', description: 'Position de planche' },
+                    { name: 'Russian twists', duration: '3x20', rest: '30s', description: 'Torsions russes' },
+                    { name: 'Bicycle crunches', duration: '3x15/side', rest: '30s', description: 'Crunchs vélo' },
+                    { name: 'Dead bug', duration: '3x12', rest: '30s', description: 'Insecte mort' },
+                    { name: 'Mountain climbers', duration: '3x30s', rest: '30s', description: 'Grimpeurs de montagne' }
+                ]
+            },
+            'hiit-advanced': {
+                title: 'HIIT XTREME',
+                exercises: [
+                    { name: 'Burpee box jump', duration: '40s', rest: '20s', description: 'Burpees avec saut sur box' },
+                    { name: 'Plyo push-ups', duration: '40s', rest: '20s', description: 'Pompes explosives' },
+                    { name: 'Jump lunges', duration: '40s', rest: '20s', description: 'Fentes avec saut' },
+                    { name: 'Bear crawl', duration: '40s', rest: '20s', description: 'Marche à quatre pattes' },
+                    { name: 'Star jumps', duration: '40s', rest: '20s', description: 'Sauts en étoile' },
+                    { name: 'Planche up-downs', duration: '40s', rest: '20s', description: 'Planche montée-descente' }
+                ]
+            },
+            'lower-body': {
+                title: 'LOWER BODY POWER',
+                exercises: [
+                    { name: 'Squats', duration: '3x15', rest: '60s', description: 'Flexions de genoux' },
+                    { name: 'Jump squats', duration: '3x12', rest: '60s', description: 'Squats avec saut' },
+                    { name: 'Lunges', duration: '3x12/leg', rest: '60s', description: 'Fentes avant' },
+                    { name: 'Wall sit', duration: '3x45s', rest: '45s', description: 'Assis contre le mur' },
+                    { name: 'Calf raises', duration: '3x20', rest: '45s', description: 'Montées sur pointe de pied' }
+                ]
+            },
+            'yoga-flow': {
+                title: 'YOGA FLOW',
+                exercises: [
+                    { name: 'Child pose', duration: '1min', rest: '0s', description: 'Posture de l\'enfant' },
+                    { name: 'Cat-cow stretch', duration: '2min', rest: '0s', description: 'Étirement chat-vache' },
+                    { name: 'Downward dog', duration: '1min', rest: '0s', description: 'Chien tête en bas' },
+                    { name: 'Warrior I', duration: '1min/side', rest: '0s', description: 'Guerrier I' },
+                    { name: 'Tree pose', duration: '1min/side', rest: '0s', description: 'Posture de l\'arbre' },
+                    { name: 'Savasana', duration: '5min', rest: '0s', description: 'Relaxation finale' }
+                ]
+            },
+            'cross-training': {
+                title: 'CROSSTRAINING',
+                exercises: [
+                    { name: 'Deadlifts', duration: '4x8', rest: '90s', description: 'Soulevé de terre' },
+                    { name: 'Kettlebell swings', duration: '4x15', rest: '60s', description: 'Swings avec kettlebell' },
+                    { name: 'Box jumps', duration: '4x10', rest: '60s', description: 'Sauts sur box' },
+                    { name: 'Battle ropes', duration: '4x30s', rest: '60s', description: 'Cordes de combat' },
+                    { name: 'Farmer walk', duration: '4x20m', rest: '90s', description: 'Marche du fermier' }
+                ]
+            }
+        };
+
+        // Open workout modal
+        function openWorkoutModal(workoutId) {
+            const modal = document.getElementById('workout-modal');
+            const title = document.getElementById('modal-title');
+            const exercisesList = document.getElementById('exercises-list');
+            
+            const workout = workoutData[workoutId];
+            if (!workout) return;
+            
+            title.textContent = workout.title;
+            
+            // Clear previous exercises
+            exercisesList.innerHTML = '';
+            
+            // Add exercises
+            workout.exercises.forEach((exercise, index) => {
+                const exerciseDiv = document.createElement('div');
+                exerciseDiv.className = 'bg-gray-800 rounded-lg p-4 mb-4';
+                exerciseDiv.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="text-lg font-bold text-red-400">${index + 1}. ${exercise.name}</h4>
+                        <span class="bg-orange-600 text-white px-2 py-1 rounded text-sm">${exercise.duration}</span>
+                    </div>
+                    <p class="text-gray-300 mb-2">${exercise.description}</p>
+                    <p class="text-sm text-gray-400">Repos: ${exercise.rest}</p>
+                `;
+                exercisesList.appendChild(exerciseDiv);
+            });
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close workout modal
+        function closeWorkoutModal() {
+            const modal = document.getElementById('workout-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            
+            // Reset timer
+            if (workoutTimer) {
+                clearInterval(workoutTimer);
+                workoutTimer = null;
+            }
+            
+            const timerDisplay = document.getElementById('workout-timer');
+            const startBtn = document.getElementById('start-timer-btn');
+            const pauseBtn = document.getElementById('pause-timer-btn');
+            
+            if (timerDisplay) timerDisplay.textContent = '00:00';
+            if (startBtn) {
+                startBtn.style.display = 'inline-block';
+                startBtn.textContent = 'DÉMARRER (30min)';
+            }
+            if (pauseBtn) pauseBtn.style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('workout-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeWorkoutModal();
+            }
+        });
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize mobile menu
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (mobileMenuBtn && mobileMenu) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
